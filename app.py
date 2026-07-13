@@ -96,7 +96,7 @@ def _seed_if_empty():
     """Seed initial data only when tables are empty."""
     from models import Menu, Admin, PengaturanToko
 
-    if not Admin.query.first():
+    if not Admin.query.filter_by(username='admin').first():
         admin = Admin(
             username='admin',
             password_hash=generate_password_hash('admin123'),
@@ -104,7 +104,17 @@ def _seed_if_empty():
         )
         db.session.add(admin)
         db.session.commit()
-        print('[SEED] Admin created: admin / admin123')
+        print('[SEED] Admin created: admin / admin123 (owner)')
+
+    if not Admin.query.filter_by(username='kasir1').first():
+        kasir = Admin(
+            username='kasir1',
+            password_hash=generate_password_hash('kasir123'),
+            role='kasir',
+        )
+        db.session.add(kasir)
+        db.session.commit()
+        print('[SEED] Kasir created: kasir1 / kasir123 (kasir)')
 
     if not PengaturanToko.query.first():
         toko = PengaturanToko(

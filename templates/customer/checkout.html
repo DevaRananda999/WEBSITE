@@ -129,7 +129,34 @@
             class="w-full bg-primary-500 hover:bg-primary-600 text-white font-extrabold py-4 rounded-2xl text-lg transition shadow-lg hover:shadow-xl hover:-translate-y-0.5 flex items-center justify-center gap-2">
       ✅ Konfirmasi Pesanan
     </button>
+
+    <!-- Tombol Batal -->
+    <button type="button" id="btn-batal-checkout" onclick="openModal('modal-batal-checkout')"
+            class="w-full mt-3 bg-white border-2 border-red-400 hover:bg-red-50 text-red-500 font-bold py-3.5 rounded-2xl text-base transition flex items-center justify-center gap-2">
+      ❌ Batalkan Pesanan
+    </button>
   </form>
+
+  <!-- Modal Konfirmasi Batal -->
+  <div id="modal-batal-checkout" class="modal-overlay fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+    <div class="modal-box bg-white w-full max-w-sm rounded-3xl overflow-hidden scale-95 opacity-0 transition-all p-6 text-center">
+      <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <span class="text-3xl">⚠️</span>
+      </div>
+      <h3 class="text-xl font-extrabold text-charcoal mb-2">Batalkan Pesanan?</h3>
+      <p class="text-gray-500 text-sm mb-6">Pesanan kamu belum dikonfirmasi. Jika dibatalkan, kamu akan kembali ke halaman keranjang.</p>
+      <div class="flex gap-3">
+        <button onclick="closeModal('modal-batal-checkout')"
+                class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 rounded-xl text-sm transition">
+          Kembali
+        </button>
+        <button onclick="batalkanCheckout()"
+                class="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-xl text-sm transition">
+          Ya, Batalkan
+        </button>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}
 
@@ -213,6 +240,12 @@ function submitOrder() {
   Cart.clear();
 
   document.getElementById('checkout-form').submit();
+}
+
+function batalkanCheckout() {
+  closeModal('modal-batal-checkout');
+  showToast('Pesanan dibatalkan', 'info');
+  setTimeout(() => { window.location.href = '/keranjang'; }, 500);
 }
 
 renderOrderSummary();

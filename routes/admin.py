@@ -495,6 +495,93 @@ def pesanan_detail(pesanan_id):
     })
 
 
+# ─── KELOLA KASIR ────────────────────────────────────────────────────────────
+
+@admin_bp.route('/kelola-kasir')
+@owner_required
+def kelola_kasir():
+    kasir_list = Admin.query.filter_by(role='kasir').order_by(Admin.username).all()
+    ctx = admin_context()
+    ctx.update({
+        'current_page': 'kelola-kasir',
+        'kasir_list': kasir_list,
+    })
+    return render_template('admin/kelola_kasir.html', **ctx)
+
+
+@admin_bp.route('/kelola-kasir/tambah', methods=['POST'])
+@owner_required
+def kelola_kasir_tambah():
+    username = request.form.get('username', '').strip().lower()
+    password = request.form.get('password', '')
+    confirm = request.form.get('confirm_password', '')
+
+    import re as _re
+    if not username or len(username) < 3:
+        flash('Username minimal 3 karakter!', 'error')
+        return redirect(url_for('admin.kelola_kasir'))
+    if not _re.match(r'^[a-zA-Z0-9_]+$', username):
+        flash('Username hanya boleh huruf, angka, dan underscore!', 'error')
+        return redirect(url_for('admin.kelola_kasir'))
+    if Admin.query.filter_by(username=username).first():
+        flash(f'Username "{username}" sudah digunakan!', 'error')
+        return redirect(url_for('admin.kelola_kasir'))
+    if not password or len(password) < 6:
+        flash('Password minimal 6 karakter!', 'error')
+        return redirect(url_for('admin.kelola_kasir'))
+    if password != confirm:
+        flash('Password dan konfirmasi tidak cocok!', 'error')
+        return redirect(url_for('admin.kelola_kasir'))
+
+    kasir = Admin(
+        username=username,
+        password_hash=generate_password_hash(password),
+        role='kasir',
+    )
+    db.session.add(kasir)
+    db.session.commit()
+    flash(f'Akun kasir "{username}" berhasil dibuat!', 'success')
+    return redirect(url_for('admin.kelola_kasir'))
+
+
+@admin_bp.route('/kelola-kasir/<int:kasir_id>/hapus', methods=['POST'])
+@owner_required
+def kelola_kasir_hapus(kasir_id):
+    kasir = Admin.query.get_or_404(kasir_id)
+    if kasir.role != 'kasir':
+        flash('Tidak bisa menghapus akun owner!', 'error')
+        return redirect(url_for('admin.kelola_kasir'))
+    nama = kasir.username
+    db.session.delete(kasir)
+    db.session.commit()
+    flash(f'Akun kasir "{nama}" berhasil dihapus.', 'success')
+    return redirect(url_for('admin.kelola_kasir'))
+
+
+@admin_bp.route('/kelola-kasir/<int:kasir_id>/reset-password', methods=['POST'])
+@owner_required
+def kelola_kasir_reset_password(kasir_id):
+    kasir = Admin.query.get_or_404(kasir_id)
+    if kasir.role != 'kasir':
+        flash('Tidak bisa mereset password akun owner!', 'error')
+        return redirect(url_for('admin.kelola_kasir'))
+
+    new_password = request.form.get('new_password', '')
+    confirm = request.form.get('confirm_password', '')
+
+    if not new_password or len(new_password) < 6:
+        flash('Password baru minimal 6 karakter!', 'error')
+        return redirect(url_for('admin.kelola_kasir'))
+    if new_password != confirm:
+        flash('Password baru dan konfirmasi tidak cocok!', 'error')
+        return redirect(url_for('admin.kelola_kasir'))
+
+    kasir.password_hash = generate_password_hash(new_password)
+    db.session.commit()
+    flash(f'Password kasir "{kasir.username}" berhasil direset!', 'success')
+    return redirect(url_for('admin.kelola_kasir'))
+
+
 # ─── LAPORAN ─────────────────────────────────────────────────────────────────
 
 @admin_bp.route('/laporan')

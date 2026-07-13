@@ -335,6 +335,26 @@ def status_pesanan(kode_order):
 
 # ─── API ENDPOINTS ───────────────────────────────────────────────────────────
 
+@customer_bp.route('/pesanan/<kode_order>/batal', methods=['POST'])
+def batal_pesanan(kode_order):
+    pesanan = Pesanan.query.filter_by(kode_order=kode_order).first()
+    if not pesanan:
+        return jsonify({'success': False, 'error': 'Pesanan tidak ditemukan'}), 404
+    if pesanan.status != 'diproses':
+        return jsonify({'success': False, 'error': 'Pesanan tidak bisa dibatalkan'}), 400
+
+    # Restore stock
+    for dp in pesanan.items:
+        menu = Menu.query.get(dp.menu_id)
+        if menu:
+            menu.stok += dp.jumlah
+            menu.update_status_stok()
+
+    pesanan.status = 'batal'
+    db.session.commit()
+    return jsonify({'success': True, 'status': 'batal'})
+
+
 @customer_bp.route('/api/pesanan/<kode_order>', methods=['GET'])
 def api_get_pesanan(kode_order):
     pesanan = Pesanan.query.filter_by(kode_order=kode_order).first()

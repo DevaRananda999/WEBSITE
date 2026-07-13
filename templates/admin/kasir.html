@@ -1,4 +1,4 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
 {% block title %}Kasir POS — WARMINDO{% endblock %}
 
 {# current_page, store_open, pending_count come from route context #}
@@ -101,6 +101,10 @@
                 class="w-full bg-primary-500 hover:bg-primary-600 active:bg-primary-700 text-white font-extrabold py-4 rounded-2xl transition text-base shadow-lg">
           ✅ Selesaikan Transaksi
         </button>
+        <button onclick="openModal('modal-batal-kasir')" id="btn-batal-kasir"
+                class="w-full mt-2 bg-white border-2 border-red-400 hover:bg-red-50 text-red-500 font-bold py-3 rounded-2xl transition text-sm flex items-center justify-center gap-2">
+          ❌ Batalkan Transaksi
+        </button>
       </div>
     </div>
   </div>
@@ -136,6 +140,27 @@
     <div class="p-4 flex gap-3 border-t border-gray-100">
       <button onclick="window.print()" class="flex-1 bg-charcoal text-white font-bold py-3 rounded-xl text-sm hover:bg-gray-800 transition">🖨️ Print Struk</button>
       <button onclick="closeModal('modal-struk');resetTransaction()" class="flex-1 bg-primary-500 text-white font-bold py-3 rounded-xl text-sm hover:bg-primary-600 transition">✅ Transaksi Baru</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Konfirmasi Batal Kasir -->
+<div id="modal-batal-kasir" class="modal-overlay fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+  <div class="modal-box bg-white w-full max-w-sm rounded-3xl overflow-hidden scale-95 opacity-0 transition-all p-6 text-center">
+    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+      <span class="text-3xl">⚠️</span>
+    </div>
+    <h3 class="text-xl font-extrabold text-charcoal mb-2">Batalkan Transaksi?</h3>
+    <p class="text-gray-500 text-sm mb-6">Semua item yang sudah ditambahkan akan dihapus dan transaksi direset dari awal.</p>
+    <div class="flex gap-3">
+      <button onclick="closeModal('modal-batal-kasir')"
+              class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 rounded-xl text-sm transition">
+        Kembali
+      </button>
+      <button onclick="konfirmasiBatalKasir()"
+              class="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-xl text-sm transition">
+        Ya, Batalkan
+      </button>
     </div>
   </div>
 </div>
@@ -272,6 +297,12 @@ function resetTransaction() {
   document.getElementById('pos-nohp').value = '';
   document.getElementById('pos-bayar').value = '';
   renderPOSOrder();
+}
+
+function konfirmasiBatalKasir() {
+  closeModal('modal-batal-kasir');
+  resetTransaction();
+  showToast('Transaksi dibatalkan', 'info');
 }
 </script>
 {% endblock %}
